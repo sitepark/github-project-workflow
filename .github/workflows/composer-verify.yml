@@ -78,7 +78,16 @@ jobs:
           composer install
 
       - name: phpstan (PHP ${{ matrix.phpVersions }})
-        run: tools/phpstan analyse --memory-limit=512M --no-progress --no-interaction || true
+        run: |
+          if [ -f tools/phpstan ]; then
+              PHPSTAN_BIN=tools/phpstan
+          elif [ -f vendor/bin/phpstan ]; then
+              PHPSTAN_BIN=vendor/bin/phpstan
+          else
+              echo "::warning::phpstan not found, skipping"
+              exit 0
+          fi
+          $PHPSTAN_BIN analyse --memory-limit=512M --no-progress --no-interaction || true
 
       - name: phpcsfixer (PHP ${{ matrix.phpVersions }})
         if: ${{ hashFiles('.php-cs-fixer.dist.php') != '' }}
@@ -134,7 +143,15 @@ jobs:
       - name: phpunit (PHP ${{ matrix.phpVersions }})
         run: |
           export XDEBUG_MODE=coverage
-          tools/phpunit.phar -c phpunit.xml --log-junit var/log/phpunit-test-report.xml --coverage-cobertura phpunit-coverage.xml --coverage-text --colors=never
+          if [ -f tools/phpunit.phar ]; then
+              PHPUNIT_BIN=tools/phpunit.phar
+          elif [ -f vendor/bin/phpunit ]; then
+              PHPUNIT_BIN=vendor/bin/phpunit
+          else
+              echo "phpunit not found"
+              exit 1
+          fi
+          $PHPUNIT_BIN -c phpunit.xml --log-junit var/log/phpunit-test-report.xml --coverage-cobertura phpunit-coverage.xml --coverage-text --colors=never
 
       - name: composer_audit (PHP ${{ matrix.phpVersions }})
         run: composer audit
