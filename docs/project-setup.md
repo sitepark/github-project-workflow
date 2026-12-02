@@ -155,7 +155,7 @@ For the different project types, the corresponding action must be used:
 
 ### (📡) Deploy Snapshot
 
-The build action is performed on each commit for the `main` branch only. The project is built, tested and checked using defined rules such as code style conventions. Upon successful completion, the artifact is deployed to a snapshot repository.
+The build action is performed on each commit for the `main` branch and the `support/*` branches. The project is built, tested and checked using defined rules such as code style conventions. Upon successful completion, the artifact is deployed to a snapshot repository.
 
 To create this action for the project the file `.github/workflows/deploy-snapshot.yml` must be created in the project.
 
