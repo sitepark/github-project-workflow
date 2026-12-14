@@ -141,7 +141,7 @@ jobs:
               exit 1
           fi
 
-          $PHPLINT_BIN --no-progress
+          $PHPLINT_BIN lint --no-progress
 
       - name: phpunit
         run: |
